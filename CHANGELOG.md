@@ -2,6 +2,9 @@
 
 ## 0.14.2.1
 
+  * Title case: capitalize a stop word that starts a hyphenated compound
+    (#200, Mathias Mohr), e.g. "Pre-Political," "Pre- and Post-Political".
+
   * Update locales from upstream.
 
   * Allow pandoc-types 1.24.
