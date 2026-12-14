@@ -1,5 +1,11 @@
 # citeproc changelog
 
+## 0.14.2.1
+
+  * Update locales from upstream.
+
+  * Allow pandoc-types 1.24.
+
 ## 0.14.2
 
   * Move punctuation inside quotes wrapped in formatting (#48, Don Yin).
