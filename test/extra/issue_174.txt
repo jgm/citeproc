@@ -10,29 +10,25 @@ Title, ALCT, 3
 
 >>===== CSL =====>>
 <?xml version="1.0" encoding="utf-8"?>
-<style class="note" version="1.0" xmlns="http://purl.org/net/xbiblio/csl">
+<style xmlns="http://purl.org/net/xbiblio/csl" class="note" version="1.0">
   <info>
     <title>Variable substitution test</title>
-    <id>http://www.zotero.org/styles/subsitute-test</id>
   </info>
   <citation>
     <layout>
       <group delimiter=", ">
-        <!-- short title -->
         <names variable="composer">
           <substitute>
             <text form="short" variable="title"/>
           </substitute>
         </names>
         <text form="short" variable="title"/>
-        <!-- short container title -->
         <names variable="author">
           <substitute>
             <text form="short" variable="container-title"/>
           </substitute>
         </names>
         <text form="short" variable="container-title"/>
-        <!-- number -->
         <names variable="illustrator">
           <substitute>
             <number variable="volume"/>
@@ -43,31 +39,7 @@ Title, ALCT, 3
     </layout>
   </citation>
   <bibliography>
-    <layout>
-      <group delimiter=", ">
-        <!-- title -->
-        <names variable="composer">
-          <substitute>
-            <text variable="title"/>
-          </substitute>
-        </names>
-        <text variable="title"/>
-        <!-- container title -->
-        <names variable="author">
-          <substitute>
-            <text variable="container-title"/>
-          </substitute>
-        </names>
-        <text variable="container-title"/>
-        <!-- number as text -->
-        <names variable="illustrator">
-          <substitute>
-            <text variable="volume"/>
-          </substitute>
-        </names>
-        <text variable="volume"/>
-      </group>
-    </layout>
+    <layout/>
   </bibliography>
 </style>
 <<===== CSL =====<<

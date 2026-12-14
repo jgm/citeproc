@@ -18,7 +18,6 @@ bibliography
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-GB">
   <info>
     <title>Test Harvard</title>
-    <id>http://www.zotero.org/styles/test-style</id>
   </info>
   <macro name="author">
     <group suffix=" " delimiter=" ">
@@ -30,24 +29,14 @@ bibliography
           <text value="NO_AUTHOR"/>
         </else>
       </choose>
-      <choose>
-        <if variable="editor">
-          <text value="EDITOR"/>
-        </if>
-        <else>
-          <text value="NO_EDITOR"/>
-        </else>
-      </choose>
+      <text value="EDITOR"/>
     </group>
     <names variable="author">
-      <name and="text" delimiter-precedes-last="never" initialize-with="." name-as-sort-order="all"/>
-      <label form="short" prefix=" " text-case="lowercase"/>
+      <name initialize-with="." name-as-sort-order="all"/>
       <substitute>
         <names variable="editor">
-          <name and="text" delimiter-precedes-last="never" initialize-with="." name-as-sort-order="all"/>
-          <label form="short" prefix=", " text-case="lowercase"/>
+          <label form="short" prefix=", "/>
         </names>
-        <text macro="title-label"/>
       </substitute>
     </names>
     <group prefix=" " delimiter=" ">
@@ -59,78 +48,21 @@ bibliography
           <text value="NO_AUTHOR"/>
         </else>
       </choose>
-      <choose>
-        <if variable="editor">
-          <text value="EDITOR"/>
-        </if>
-        <else>
-          <text value="NO_EDITOR"/>
-        </else>
-      </choose>
+      <text value="EDITOR"/>
     </group>
-  </macro>
-  <macro name="author-short">
-    <names variable="author">
-      <name form="short" and="text" delimiter-precedes-last="never" initialize-with="."/>
-      <substitute>
-        <names variable="editor"/>
-        <text macro="title-short"/>
-      </substitute>
-    </names>
   </macro>
   <macro name="editor">
     <names variable="editor">
-      <name and="text" delimiter-precedes-last="never" initialize-with="."/>
-      <label form="short" prefix=", " text-case="lowercase"/>
+      <name initialize-with="."/>
+      <label form="short" prefix=", "/>
     </names>
     <group prefix=" " delimiter=" ">
-      <choose>
-        <if variable="author">
-          <text value="AUTHOR"/>
-        </if>
-        <else>
-          <text value="NO_AUTHOR"/>
-        </else>
-      </choose>
-      <choose>
-        <if variable="editor">
-          <text value="EDITOR"/>
-        </if>
-        <else>
-          <text value="NO_EDITOR"/>
-        </else>
-      </choose>
+      <text value="AUTHOR"/>
+      <text value="EDITOR"/>
     </group>
   </macro>
   <macro name="title">
-    <choose>
-      <if type="bill book dataset graphic legal_case map motion_picture musical_score patent report song speech webpage thesis" match="any">
-        <text variable="title" font-style="italic"/>
-      </if>
-      <else>
-        <text variable="title"/>
-      </else>
-    </choose>
-  </macro>
-  <macro name="title-short">
-    <choose>
-      <if type="bill book dataset graphic legal_case map motion_picture musical_score patent report song speech webpage thesis" match="any">
-        <text variable="title" form="short" font-style="italic"/>
-      </if>
-      <else>
-        <text variable="title" form="short"/>
-      </else>
-    </choose>
-  </macro>
-  <macro name="title-label">
-    <choose>
-      <if type="bill book dataset graphic legal_case map motion_picture musical_score patent report song speech webpage thesis" match="any">
-        <text variable="title" font-style="italic"/>
-       </if>
-      <else>
-        <text variable="title"/>
-      </else>
-    </choose>
+    <text variable="title" font-style="italic"/>
   </macro>
   <macro name="publisher">
     <group delimiter=": ">
@@ -139,28 +71,12 @@ bibliography
     </group>
   </macro>
   <macro name="year-date">
-    <choose>
-      <if variable="issued">
-        <date variable="issued">
-          <date-part name="year"/>
-        </date>
-      </if>
-      <else>
-        <text term="no date" form="short"/>
-      </else>
-    </choose>
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
   </macro>
   <citation et-al-min="4" et-al-use-first="1" disambiguate-add-year-suffix="true" disambiguate-add-names="true" disambiguate-add-givenname="true">
-    <layout prefix="(" suffix=")" delimiter="; ">
-      <group delimiter=", ">
-        <text macro="author-short"/>
-        <text macro="year-date"/>
-        <group>
-          <label variable="locator" form="short"/>
-          <text variable="locator"/>
-        </group>
-      </group>
-    </layout>
+    <layout/>
   </citation>
   <bibliography entry-spacing="1" hanging-indent="false">
     <sort>
