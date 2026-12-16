@@ -12,12 +12,10 @@ import Citeproc.Element
 import Data.Text (Text)
 import Control.Monad (foldM)
 import Control.Applicative ((<|>))
-import qualified Text.XML as X
+import qualified Text.XML.Fast as X
 import qualified Data.Text as T
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe, isNothing)
-import Data.Default (def)
-import qualified Data.Text.Lazy as TL
 
 -- | Merge the locale specified by the first parameter, if any,
 -- with the default locale of the style and locale definitions
@@ -66,32 +64,31 @@ parseStyle :: Monad m
            -> m (Either CiteprocError (Style a))
 parseStyle getIndependentParent t =
   -- first, see if it's a dependent or independent style
-  case X.parseText def (TL.fromStrict t) of
-    Left e  -> return $ Left $ CiteprocXMLError (T.pack (show e))
-    Right n -> do
-      let attr = getAttributes $ X.documentRoot n
+  case parseXml t of
+    Left e  -> return $ Left e
+    Right root -> do
+      let attr = getAttributes root
       let defaultLocale =
             case lookupAttribute "default-locale" attr of
               Nothing  -> Nothing
               Just l   -> either (const Nothing) Just $ parseLang l
-      let links = concatMap (getChildren "link") $ getChildren "info"
-                    (X.documentRoot n)
+      let links = concatMap (getChildren "link") $ getChildren "info" root
       case [getAttributes l
               | l <- links
               , lookupAttribute "rel" (getAttributes l) ==
                   Just "independent-parent" ] of
         [] -> return $
-               runElementParser $ pStyle defaultLocale $ X.documentRoot n
+               runElementParser $ pStyle defaultLocale root
         (lattr:_) ->
           case lookupAttribute "href" lattr of
             Nothing -> return $ Left $ CiteprocXMLError
                           "No href attribute on link to parent style"
             Just url -> do -- get parent style
               parentTxt <- getIndependentParent url
-              case X.parseText def (TL.fromStrict parentTxt) of
-                Left e -> return $ Left $ CiteprocXMLError (T.pack (show e))
-                Right n' -> return $
-                 runElementParser $ pStyle defaultLocale $ X.documentRoot n'
+              case parseXml parentTxt of
+                Left e -> return $ Left e
+                Right root' -> return $
+                 runElementParser $ pStyle defaultLocale root'
 
 pStyle :: Maybe Lang -> X.Element -> ElementParser (Style a)
 pStyle defaultLocale node = do
@@ -227,7 +224,7 @@ pStyle defaultLocale node = do
 
 pElement :: X.Element -> ElementParser (Element a)
 pElement node =
-  case X.nameLocalName (X.elementName node) of
+  case getName node of
     "date"   -> pDate node
     "text"   -> pText node
     "group"  -> pGroup node
@@ -324,7 +321,7 @@ pNames node = do
   let formatting = getFormatting attr
   let variables = maybe [] splitVars $ lookupAttribute "variable" attr
   let pChild (nf,subst) n =
-       case X.nameLocalName (X.elementName n) of
+       case getName n of
          "label"      -> do
            e <- pLabel n
            case e of
@@ -557,7 +554,7 @@ pLayout node = do
   let nameformat = getInheritableNameFormat attr
   let layouts = getChildren "layout" node
   -- In case there are multiple layouts (as CSL-M allows), we raise an error
-  let elname = T.unpack $ X.nameLocalName $ X.elementName node
+  let elname = T.unpack $ getName node
   layout <- case layouts of
               [] -> parseFailure $ "No layout element present in " <> elname
               [l] -> return l

@@ -13,13 +13,17 @@ module Citeproc.Element
   , getAttributes
   , getFormatting
   , getTextContent
+  , getName
+  , parseXml
   )
 where
 import Citeproc.Types
 import Data.Maybe (fromMaybe)
 import Control.Monad (foldM)
 import qualified Data.Map as M
-import qualified Text.XML as X
+import qualified Text.XML.Fast as X
+import qualified Data.ByteString as B
+import Data.Text.Encoding (decodeUtf8, encodeUtf8)
 import Data.Text (Text)
 import qualified Data.Text as T
 import Control.Monad.Trans.Except
@@ -38,16 +42,52 @@ runElementParser = runExcept
 parseFailure :: String -> ElementParser a
 parseFailure s = throwE (CiteprocParseError $ T.pack s)
 
+-- | Parse an XML document and return its root element.
+-- The text is already decoded, so the XML declaration, which may
+-- name another encoding, is dropped before parsing the UTF-8 bytes.
+parseXml :: Text -> Either CiteprocError X.Element
+parseXml t =
+  case X.parse (encodeUtf8 (dropXmlDecl t)) of
+    Left e -> Left $ CiteprocXMLError (T.pack (X.renderError e))
+    Right doc -> Right (X.docRoot doc)
+
+dropXmlDecl :: Text -> Text
+dropXmlDecl t0 =
+  let t = fromMaybe t0 (T.stripPrefix "\xFEFF" t0)
+  in case T.stripPrefix "<?xml" t of
+       Just rest
+         | Just (c, _) <- T.uncons rest
+         , c == ' ' || c == '\t' || c == '\n' || c == '\r'
+         , (_, after) <- T.breakOn "?>" rest
+         , not (T.null after)
+         -> T.drop 2 after
+       _ -> t0
+
+-- | A name without its namespace prefix.
+localName :: B.ByteString -> B.ByteString
+localName n = maybe n (\i -> B.drop (i + 1) n) (B.elemIndex 58 n)
+
+-- | The element's name, without its namespace prefix.
+getName :: X.Element -> Text
+getName = decodeUtf8 . localName . X.elementName
+
 getChildren :: Text -> X.Element -> [X.Element]
-getChildren name el = [e | X.NodeElement e <- X.elementNodes el
-                         , X.nameLocalName (X.elementName e) == name]
+getChildren name el = [e | X.NodeElement e <- X.elementChildren el
+                         , localName (X.elementName e) == name']
+  where name' = encodeUtf8 name
 
 allChildren :: X.Element -> [X.Element]
-allChildren el = [e | X.NodeElement e <- X.elementNodes el]
+allChildren el = [e | X.NodeElement e <- X.elementChildren el]
 
+-- | Attributes by name without namespace prefix. Namespace
+-- declarations are left out.
 getAttributes :: X.Element -> Attributes
-getAttributes =
-  Attributes . M.mapKeys X.nameLocalName . X.elementAttributes
+getAttributes el =
+  Attributes $ M.fromList
+    [ (decodeUtf8 (localName k), decodeUtf8 v)
+    | X.Attribute k v <- X.elementAttrs el
+    , k /= "xmlns"
+    , not ("xmlns:" `B.isPrefixOf` k) ]
 
 getFormatting :: Attributes -> Formatting
 getFormatting attr =
@@ -109,7 +149,12 @@ getFormatting attr =
 
 
 getTextContent :: X.Element -> Text
-getTextContent e = mconcat [t | X.NodeContent t <- X.elementNodes e]
+getTextContent e = decodeUtf8 $ B.concat
+  [t | n <- X.elementChildren e
+     , t <- case n of
+              X.NodeText x -> [x]
+              X.NodeCData x -> [x]
+              _ -> []]
 
 pLocale :: X.Element -> ElementParser Locale
 pLocale node = do
