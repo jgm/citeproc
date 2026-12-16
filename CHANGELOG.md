@@ -1,5 +1,29 @@
 # citeproc changelog
 
+## 0.14.3
+
+  * Use fast-xml instead of xml-conduit for parsing styles and locales
+    (lorenzo). xml-conduit pulls in a large dependency tree for a small feature:
+    conduit, conduit-extra, resourcet and streaming-commons, which brings
+    in network and zlib. fast-xml is a single parser library built on
+    flatparse. Parsing now goes through one function, `parseXml`,
+    in Citeproc.Element. The public API is unchanged.
+
+    Behaviour:
+
+    - Element and attribute names are compared without their namespace
+      prefix, and xmlns declarations are left out of the attributes, as
+      before.
+    - Text and CDATA in an element are joined into one string, as before.
+    - The input is already decoded Text, so the XML declaration is dropped
+      before parsing. A declaration naming another encoding (for example
+      ISO-8859-1) is ignored, as with xml-conduit's parseText.
+    - A leading byte order mark is accepted (xml-conduit rejected it).
+    - Parse errors are shorter.
+
+    data-default is no longer needed: xml-conduit's def was its only use.
+    fast-xml needs base >= 4.18 (GHC 9.6), so the lower bound moves up.
+
 ## 0.14.2.1
 
   * Title case: capitalize a stop word that starts a hyphenated compound
