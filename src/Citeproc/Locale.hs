@@ -7,15 +7,12 @@ module Citeproc.Locale
   )
 where
 import Citeproc.Types
-import Citeproc.Element (runElementParser, pLocale)
+import Citeproc.Element (runElementParser, pLocale, parseXml)
 import Citeproc.Data (localeFiles)
 import qualified Data.Map as M
 import Data.Text (Text)
-import qualified Text.XML as X
 import System.FilePath (takeExtension, dropExtension)
 import qualified Data.Text as T
-import Data.Default (def)
-import qualified Data.Text.Lazy as TL
 import Data.Text.Encoding (decodeUtf8)
 import Control.Applicative ((<|>))
 
@@ -24,9 +21,7 @@ import Control.Applicative ((<|>))
 -- <https://docs.citationstyles.org/en/stable/translating-locale-files.html>.
 parseLocale :: Text -> Either CiteprocError Locale
 parseLocale t =
-  case X.parseText def $ TL.fromStrict t of
-       Left e -> Left $ CiteprocXMLError (T.pack (show e))
-       Right n -> runElementParser $ pLocale $ X.documentRoot n
+  parseXml t >>= runElementParser . pLocale
 
 primaryDialectMap :: M.Map Text (Maybe Text)
 primaryDialectMap = M.fromList

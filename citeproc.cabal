@@ -57,7 +57,7 @@ library
                        Citeproc.Data
                        Citeproc.Unicode
 
-  build-depends:       base >= 4.8 && < 5
+  build-depends:       base >= 4.18 && < 5
                      , safe
                      , bytestring
                      , text
@@ -67,9 +67,8 @@ library
                      , vector
                      , scientific
                      , uniplate
-                     , xml-conduit
+                     , fast-xml >= 0.2.0.2 && < 0.3
                      , attoparsec
-                     , data-default >= 0.5.2
                      , aeson
                      , filepath
                      , file-embed
@@ -104,7 +103,7 @@ executable citeproc
   import:              hie-options
   hs-source-dirs:      app
   main-is:             Main.hs
-  build-depends:       base >= 4.8 && < 5
+  build-depends:       base >= 4.18 && < 5
                      , citeproc
                      , bytestring
                      , text
@@ -134,7 +133,7 @@ test-suite unit
   type:                exitcode-stdio-1.0
   hs-source-dirs:      test
   main-is:             Unit.hs
-  build-depends:       base >= 4.8 && < 5
+  build-depends:       base >= 4.18 && < 5
                      , citeproc
                      , pandoc-types
                      , aeson
@@ -147,7 +146,7 @@ benchmark bench
   type:                exitcode-stdio-1.0
   hs-source-dirs:      bench
   main-is:             Bench.hs
-  build-depends:       base >= 4.8 && < 5
+  build-depends:       base >= 4.18 && < 5
                      , citeproc
                      , aeson
                      , text
@@ -161,7 +160,7 @@ test-suite spec
   hs-source-dirs:      test
   main-is:             Spec.hs
 
-  build-depends:       base >= 4.8 && < 5
+  build-depends:       base >= 4.18 && < 5
                      , citeproc
                      , bytestring
                      , text
