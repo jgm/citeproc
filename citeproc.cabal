@@ -67,7 +67,7 @@ library
                      , vector
                      , scientific
                      , uniplate
-                     , fast-xml >= 0.2.0.2 && < 0.3
+                     , fast-xml >= 0.2.0.2 && < 0.4
                      , attoparsec
                      , aeson
                      , filepath
