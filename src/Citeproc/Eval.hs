@@ -2302,6 +2302,8 @@ eDP (yr,mo,da) dp = do
                   lookupTerm' $ termForMonth (printf "season-%02d" (n - 16))
                         | otherwise -> -- season pseudo-month
                   lookupTerm' $ termForMonth (printf "season-%02d" (n - 20))
+                DPYear | form == DPShort
+                       , n >= 1000 -> litStr (printf "%02d" (n `mod` 100))
                 _                 -> litStr (show n')
 
 

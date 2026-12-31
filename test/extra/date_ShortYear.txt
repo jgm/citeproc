@@ -1,0 +1,44 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== RESULT =====>>
+05; 5.3.20; 30.12.99–4.1.00; 476 AD; 1200 BC
+<<===== RESULT =====<<
+
+
+>>===== CSL =====>>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2026-12-31T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout delimiter="; ">
+      <date variable="issued">
+        <date-part name="day" form="numeric" suffix="."/>
+        <date-part name="month" form="numeric" suffix="."/>
+        <date-part name="year" form="short"/>
+      </date>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+  {"id": "ITEM-1", "type": "webpage", "issued": {"date-parts": [[2005]]}},
+  {"id": "ITEM-2", "type": "webpage", "issued": {"date-parts": [[2020, 3, 5]]}},
+  {"id": "ITEM-3", "type": "webpage", "issued": {"date-parts": [[1999, 12, 30], [2000, 1, 4]]}},
+  {"id": "ITEM-4", "type": "webpage", "issued": {"date-parts": [[476]]}},
+  {"id": "ITEM-5", "type": "webpage", "issued": {"date-parts": [[-1200]]}}
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<
