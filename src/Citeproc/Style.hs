@@ -173,7 +173,7 @@ pStyle defaultLocale node = do
                    lookupAttribute "page-range-delimiter" attr
                , styleDisambiguation = disambigStrategy
                , styleNearNoteDistance =
-                   lookupAttribute "near-note-distance" attr >>= readAsInt
+                   lookupAttribute "near-note-distance" cattr >>= readAsInt
                , styleCiteGroupDelimiter =
                    lookupAttribute "cite-group-delimiter" cattr <|>
                    (", " <$ lookupAttribute "collapse" cattr)
