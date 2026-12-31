@@ -1613,7 +1613,7 @@ getPosition groupNum mbNoteNum item posInGroup = do
                 Just s  -> Set.size s <= 1
         let prevAlone = prevAloneInGroup && prevAloneInNote
         return $
-          (if isNote && noteNum - prevNoteNum < nearNoteDistance
+          (if isNote && noteNum - prevNoteNum <= nearNoteDistance
               then (NearNote :)
               else id) .
           (if (groupNum == prevGroupNum &&

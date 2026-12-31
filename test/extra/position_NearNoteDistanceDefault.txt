@@ -1,0 +1,57 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== RESULT =====>>
+..[0] Book A (first)
+..[1] Book A (near)
+>>[2] Book A (far)
+<<===== RESULT =====<<
+
+
+>>===== CITATIONS =====>>
+[
+  [{"citationID": "CITATION-1", "citationItems": [{"id": "ITEM-1"}], "properties": {"noteIndex": 1}}, [], []],
+  [{"citationID": "CITATION-2", "citationItems": [{"id": "ITEM-1"}], "properties": {"noteIndex": 6}}, [["CITATION-1", 1]], []],
+  [{"citationID": "CITATION-3", "citationItems": [{"id": "ITEM-1"}], "properties": {"noteIndex": 12}}, [["CITATION-1", 1], ["CITATION-2", 6]], []]
+]
+<<===== CITATIONS =====<<
+
+
+>>===== CSL =====>>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="note" version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2026-12-31T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout>
+      <choose>
+        <if position="near-note">
+          <text variable="title" suffix=" (near)"/>
+        </if>
+        <else-if position="subsequent">
+          <text variable="title" suffix=" (far)"/>
+        </else-if>
+        <else>
+          <text variable="title" suffix=" (first)"/>
+        </else>
+      </choose>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+  {"id": "ITEM-1", "type": "book", "title": "Book A"}
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<
