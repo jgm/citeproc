@@ -1,0 +1,41 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== RESULT =====>>
+2020–014; 1,024; 007; 2–4; 2, 3; 12A
+<<===== RESULT =====<<
+
+
+>>===== CSL =====>>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2026-12-31T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout delimiter="; ">
+      <number variable="number"/>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+  {"id": "ITEM-1", "type": "report", "number": "2020-014"},
+  {"id": "ITEM-2", "type": "report", "number": "1,024"},
+  {"id": "ITEM-3", "type": "report", "number": "007"},
+  {"id": "ITEM-4", "type": "report", "number": "2-4"},
+  {"id": "ITEM-5", "type": "report", "number": "2, 3"},
+  {"id": "ITEM-6", "type": "report", "number": "12A"}
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<
