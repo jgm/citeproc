@@ -3,7 +3,7 @@
 -- CSL test suite (which only exercises the CslJson backend's HTML
 -- rendering).
 module Main (main) where
-import Citeproc.Types (CiteprocOutput(..))
+import Citeproc.Types (CiteprocOutput(..), TextCase(..))
 import Citeproc.CslJson (CslJson(..), cslJsonToJson, parseCslJson)
 import Citeproc.Pandoc ()
 import Text.Pandoc.Builder
@@ -66,6 +66,9 @@ inlineCases =
   , ("punctuationInsideQuotes: moves a bold label's suffix inside quotes",
      movePunctuationInsideQuotes (strong (addQuotes (text "Title")) <> text "."),
      strong (addQuotes (fromList [Str "Title", Str "."])))
+  , ("addTextCase: title case keeps the stop word \"vs.\" lowercase",
+     addTextCase Nothing TitleCase (text "nature vs. nurture and us vs them"),
+     text "Nature vs. Nurture and Us vs Them")
   ]
 
 -- flip-flop formatting state in cslJsonToJson's JSON output:

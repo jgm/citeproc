@@ -1,0 +1,79 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+"vs." is in the list of stop words, with or without its period.
+
+>>===== RESULT =====>>
+Nature vs. Nurture; Speed vs Accuracy; <i>Cats (vs.) Dogs</i>; Roe v. Wade; Us vs. Them: A Study; Analog-vs.-Digital Signals; Nature VS. Nurture; Nature Vs
+<<===== RESULT =====<<
+
+
+>>===== CSL =====>>
+<style
+      xmlns="http://purl.org/net/xbiblio/csl"
+      class="note"
+      version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2009-08-10T04:49:00+09:00</updated>
+  </info>
+  <citation>
+    <layout delimiter="; ">
+      <text variable="title" text-case="title"/>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+    {
+        "id": "ITEM-1",
+        "title": "Nature vs. nurture",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-2",
+        "title": "speed vs accuracy",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-3",
+        "title": "<i>cats (vs.) dogs</i>",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-4",
+        "title": "Roe v. Wade",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-5",
+        "title": "us vs. them: a study",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-6",
+        "title": "analog-vs.-digital signals",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-7",
+        "title": "Nature VS. nurture",
+        "type": "book"
+    },
+    {
+        "id": "ITEM-8",
+        "title": "nature vs",
+        "type": "book"
+    }
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<
