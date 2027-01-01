@@ -1962,13 +1962,16 @@ deleteSubstitutedVariables vars = do
 -- (“2, 3” can become “2nd, 3rd”, “second, third” or “ii, iii”).
 -- So, first we split on punctuation and spaces:
 splitNums :: Text -> [Val a]
-splitNums = map go . T.groupBy sameClass
+splitNums = map go . splitNumText
  where
-  go t = case readAsInt t of
-           Just i  -> NumVal i
-           Nothing -> TextVal $ if t == "-"
-                                   then T.singleton enDash
-                                   else t
+  go t = maybe (TextVal t) NumVal (readAsInt t)
+
+splitNumText :: Text -> [Text]
+splitNumText = map go . T.groupBy sameClass
+ where
+  go t = if t == "-"
+            then T.singleton enDash
+            else t
   sameClass c d = (isSepPunct c || isSpace c) ==
                   (isSepPunct d || isSpace d)
 
@@ -2965,10 +2968,14 @@ eNumber var nform = do
   let mbGender = case varTerms of
                    [] -> Nothing
                    ((t,_):_) -> termGender t
+  let split = case nform of
+                -- keep the digits as written ("2020-014", "1,024")
+                NumberNumeric -> map TextVal . splitNumText
+                _             -> splitNums
   let nparts = case mbv of
                  Just x@NumVal{}   -> [x]
-                 Just (FancyVal x) -> splitNums (toText x)
-                 Just (TextVal t)  -> splitNums t
+                 Just (FancyVal x) -> split (toText x)
+                 Just (TextVal t)  -> split t
                  _                 -> []
   unless (isNothing mbv) $ deleteSubstitutedVariables [var]
   grouped <$> mapM (evalNumber nform mbGender) nparts
