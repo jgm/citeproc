@@ -152,9 +152,9 @@ evalCitationsAndBibliography :: CiteprocOutput a
 evalCitationsAndBibliography style refs citations = do
   let citeOrderIds = idsInCitationOrder refs citations
   assignCitationNumbers citeOrderIds
-  (bibIds, bibSortKeyMap) <- sortBibliography style refs citeOrderIds
+  bibIds <- sortBibliography style refs citeOrderIds
   sortedCitations <- sortCitationItems style citations
-  cs <- disambiguateCitations style bibSortKeyMap sortedCitations
+  cs <- disambiguateCitations style bibIds sortedCitations
   let cs' = map (finalizeCitation style) (collapseCitations style cs)
   bs <- evalBibliography style bibIds
   return (cs', bs)
@@ -193,16 +193,16 @@ assignCitationNumbers sortedIds =
   addIfMissing _ (Just x) = Just x
 
 -- | Sort the bibliography and renumber references to match.  Returns
--- the sorted ids and the bibliography sort keys (which are also
--- used in disambiguation).
+-- the sorted ids (whose order also determines the assignment of
+-- year suffixes in disambiguation).
 sortBibliography :: CiteprocOutput a
                  => Style a
                  -> [Reference a]
                  -> [ItemId]  -- ^ ids in citation order
-                 -> Eval a ([ItemId], M.Map ItemId [SortKeyValue])
+                 -> Eval a [ItemId]
 sortBibliography style refs citeOrderIds =
   case styleBibliography style of
-    Nothing -> return ([], mempty)
+    Nothing -> return []
     Just biblayout -> do
       collate <- asks contextCollate
       let refIds = map referenceId refs
@@ -225,7 +225,7 @@ sortBibliography style refs citeOrderIds =
           (SortKeyMacro Descending _ _:_)
             -> reverse sortedIds
           _ -> sortedIds
-      return (sortedIds, bibSortKeyMap)
+      return sortedIds
 
 -- | Sort the items within each citation.
 -- We can't just sort all the citations, because
@@ -502,10 +502,10 @@ data RenderedCitation a =
 
 disambiguateCitations :: forall a . CiteprocOutput a
                       => Style a
-                      -> M.Map ItemId [SortKeyValue]
+                      -> [ItemId]  -- ^ ids in bibliography order
                       -> [Citation a]
                       -> Eval a [Output a]
-disambiguateCitations style bibSortKeyMap citations = do
+disambiguateCitations style bibIds citations = do
   refs <- unReferenceMap <$> gets stateRefMap
   let refIds = M.keys refs
   -- we add "ghost" citations for EVERY reference in the database,
@@ -703,7 +703,7 @@ disambiguateCitations style bibSortKeyMap citations = do
     (as3, _, _) <-
       if not (null as2) && disambiguateAddYearSuffix strategy
          then do
-           addYearSuffixes bibSortKeyMap as2
+           addYearSuffixes bibIds as2
            refreshAmbiguities cs rendered2 disambs2
          else return (as2, rendered2, disambs2)
     mapM_ tryDisambiguateCondition as3
@@ -787,18 +787,20 @@ tryAddGivenNames mblang as = do
         return $ filter (\x -> ddItem x `Set.notMember` hintedIds) as'
   foldM_ go as correspondingNames
 
-addYearSuffixes :: M.Map ItemId [SortKeyValue]
+-- | Assign year suffixes in the order of the bibliography entries.
+-- We use the positions in the sorted bibliography rather than comparing
+-- sort keys again, so that items with equal sort keys get suffixes that
+-- match their order in the bibliography (see #208).  If there is no
+-- bibliography, the order of the ambiguous items is kept.
+addYearSuffixes :: [ItemId]  -- ^ ids in bibliography order
                 -> [[DisambData]]
                 -> Eval a ()
-addYearSuffixes bibSortKeyMap' as = do
+addYearSuffixes bibIds as = do
   let allitems = concat as
-  collate <- asks contextCollate
+  let bibPositions = M.fromList $ zip bibIds [(1 :: Int)..]
   let companions a =
-        sortBy
-        (\item1 item2 ->
-          collate
-            (fromMaybe [] $ M.lookup (ddItem item1) bibSortKeyMap')
-            (fromMaybe [] $ M.lookup (ddItem item2) bibSortKeyMap'))
+        sortOn
+        (\item -> M.lookup (ddItem item) bibPositions)
         (concat [ x | x <- as, a `elem` x ])
   let groups = Set.map companions $ Set.fromList allitems
   let addYearSuffix item suff =
