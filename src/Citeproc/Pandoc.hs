@@ -216,6 +216,11 @@ dropTextWhileEnd' f ils =
            Span attr xs -> Span attr <$> goList xs
            Link attr xs t -> (\xs' -> Link attr xs' t) <$> goList xs
            Image attr xs t -> (\xs' -> Image attr xs' t) <$> goList xs
+           -- content with nothing to trim; stringify gives no text for
+           -- a RawInline, but what comes before it is not at the end
+           RawInline{} -> put False >> return x
+           Math{} -> put False >> return x
+           Code{} -> put False >> return x
            _ -> return x
        else return x
 
