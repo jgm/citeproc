@@ -1,0 +1,42 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== RESULT =====>>
+宋健; 王小明; J. Doe; 김종 훈; Ș. Pop
+<<===== RESULT =====<<
+
+
+>>===== CSL =====>>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info>
+    <id/>
+    <title/>
+    <updated>2027-01-01T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout delimiter="; ">
+      <names variable="author">
+        <name initialize-with=". "/>
+      </names>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+  {"id": "ITEM-1", "type": "book", "author": [{"family": "宋", "given": "健"}]},
+  {"id": "ITEM-2", "type": "book", "author": [{"family": "王", "given": "小明"}]},
+  {"id": "ITEM-3", "type": "book", "author": [{"family": "Doe", "given": "John"}]},
+  {"id": "ITEM-4", "type": "book", "author": [{"family": "김", "given": "종 훈"}]},
+  {"id": "ITEM-5", "type": "book", "author": [{"family": "Pop", "given": "Ș"}]}
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<

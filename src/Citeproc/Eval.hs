@@ -2672,7 +2672,7 @@ initialize mblang makeInitials useHyphen initializeWith =
      reverse . (\(ws,cs) ->
                   case cs of
                     [] -> ws
-                    [d] -> Left (T.singleton d) : ws
+                    [d] -> singleChar d : ws
                     _   -> Right (T.pack (reverse cs)) : ws) .
      T.foldl'
      (\(ws, cs) c ->
@@ -2683,10 +2683,20 @@ initialize mblang makeInitials useHyphen initializeWith =
              | otherwise -> (Right (T.pack (reverse cs)) : ws, ['-'])
          ' ' -> case cs of
                   []  -> (ws, cs)
-                  [d] -> (Left (T.singleton d) : ws, [])
+                  [d] -> (singleChar d : ws, [])
                   _   -> (Right (T.pack (reverse cs)) : ws, [])
          _   -> (ws, c:cs))
      ([], mempty)
+   -- A single character is already an initial, unless it is a caseless
+   -- letter in a non-romanesque script (e.g. CJK), in which case it is
+   -- a whole word.  (Cased letters outside the range of isByzantine,
+   -- e.g. U+0218, can still be initials.)
+   singleChar c
+     | isLetter c
+     , not (isUpper c)
+     , not (isLower c)
+     , not (isByzantine (T.singleton c)) = Right (T.singleton c)
+     | otherwise = Left (T.singleton c)
    addSuffix t
      | T.null t  = mempty
      | otherwise = t <> initializeWith
