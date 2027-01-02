@@ -3,7 +3,8 @@
 -- CSL test suite (which only exercises the CslJson backend's HTML
 -- rendering).
 module Main (main) where
-import Citeproc.Types (CiteprocOutput(..), TextCase(..))
+import Citeproc.Types (CiteprocOutput(..), TextCase(..), Formatting(..),
+                       addFormatting)
 import Citeproc.CslJson (CslJson(..), cslJsonToJson, parseCslJson)
 import Citeproc.Pandoc ()
 import Text.Pandoc.Builder
@@ -32,6 +33,9 @@ main = do
     putStrLn $ "  expected: " <> expected
     putStrLn $ "  actual:   " <> actual
 
+tex :: Inline
+tex = RawInline (Format "latex") "\\LaTeX"
+
 -- dropTextWhile/dropTextWhileEnd on pandoc Inlines:
 inlineCases :: [(String, Inlines, Inlines)]
 inlineCases =
@@ -56,6 +60,23 @@ inlineCases =
   , ("dropTextWhileEnd: single Str inside trailing nested inline",
      dropTextWhileEnd (== '.') (fromList [Str "x ", Emph [Str "Title."]]),
      fromList [Str "x ", Emph [Str "Title"]])
+  -- raw TeX, math and code are content, although the first has no text
+  -- and the others are not Strs, so trimming must stop at them:
+  , ("dropTextWhileEnd: stops at a RawInline",
+     dropTextWhileEnd (== ' ') (fromList [Str "a", Space, tex]),
+     fromList [Str "a", Space, tex])
+  , ("dropTextWhileEnd: stops at Math",
+     dropTextWhileEnd (== ' ')
+       (fromList [Str "a", Space, Math InlineMath "x"]),
+     fromList [Str "a", Space, Math InlineMath "x"])
+  , ("dropTextWhileEnd: stops at Code",
+     dropTextWhileEnd (== ' ')
+       (fromList [Str "a", Space, Code nullAttr "x"]),
+     fromList [Str "a", Space, Code nullAttr "x"])
+  , ("addFormatting: suffix after a trailing RawInline keeps the space",
+     addFormatting mempty mempty{ formatSuffix = Just "." }
+       (fromList [Str "edition:", Space, tex]),
+     fromList [Str "edition:", Space, tex, Str "."])
   -- fully-dropped Strs and Spaces leave no empty Strs behind:
   , ("dropTextWhile: drops a leading Str and Space entirely",
      dropTextWhile (== '.') (fromList [Str ".", Str ".a"]),
